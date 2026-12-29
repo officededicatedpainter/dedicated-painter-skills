@@ -127,9 +127,40 @@
       data[currentId] = entry;
       render();
     }
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyNZHGvnqE2EkMHlG0JopzkDXFNxC--kNIKiBIPu96g5LEKzlNPYpPmXyX63Q2vbsA/exec";
+    async function savePerson() {
+  const entry = data[currentId] || { scores: {}, notes: "" };
+  entry.notes = document.getElementById("notesInput").value;
+  entry.updatedAt = new Date().toISOString();
+  data[currentId] = entry;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
-    function savePerson() {
-      const entry = data[currentId] || { scores:{}, notes:"" };
+  const statusEl = document.getElementById("saveMsg");
+  statusEl.textContent = "Saving...";
+
+  const person = TEAM.find(t => t.id === currentId);
+  const payload = {
+    personId: currentId,
+    personName: person ? person.name : currentId,
+    role: person ? person.role : "",
+    scores: entry.scores,
+    notes: entry.notes,
+    updatedAt: entry.updatedAt
+  };
+
+  try {
+    await fetch(WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    statusEl.textContent = "Saved locally & sent to Sheet";
+  } catch (err) {
+    statusEl.textContent = "Saved locally only (check network)";
+  }
+}
+    const entry = data[currentId] || { scores:{}, notes:"" };
       entry.notes = document.getElementById("notesInput").value;
       entry.updatedAt = new Date().toISOString();
       data[currentId] = entry;
