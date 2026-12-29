@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Team Skills Review</title>
+<meta name="claude:search" content="A skills scorecard for a painting and plastering team. Tap a person, score each skill from 1 to 10, and write what work they can do. Card list with a rating panel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;--bg:#fcfaf4;--card:#fff;--ink:#17212b;--mut:#5d6b78;--line:#c9d5dc;--main:#14365c;--on:#fff;--star:#c98a2b;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101820;--card:#1a2530;--ink:#eef3f7;--mut:#a5b4c0;--line:#35485a;--main:#8cc4dd;--on:#0c1620;--star:#e8ad55;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101820;--card:#1a2530;--ink:#eef3f7;--mut:#a5b4c0;--line:#35485a;--main:#8cc4dd;--on:#0c1620;--star:#e8ad55;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Arial,sans-serif}
+main{max-width:680px;margin:auto;padding:16px}h1,h2{color:var(--main)}h2{font-size:1rem;margin:20px 0 8px}
+button,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{cursor:pointer;padding:8px}button:disabled{opacity:.5}
+.p{display:flex;justify-content:space-between;width:100%;padding:12px;margin-bottom:6px;text-align:left}
+.p b:last-child{color:var(--star);white-space:nowrap}
+.s{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:4px 0 12px}.s button{padding:8px 0}
+.s button[aria-pressed=true],#save{background:var(--main);color:var(--on)}
+textarea{width:100%;min-height:110px;padding:10px}#msg{color:var(--mut)}
+</style>
+<main>
+<h1>Team Skills Review</h1>
+<p id="msg">Loading saved reviews…</p>
+<div id="list"></div>
+<div id="detail" hidden>
+<button id="back">← All team members</button>
+<h2 id="name"></h2><p id="role"></p>
+<p>1–3 learning · 4–6 needs some checking · 7–8 independent · 9–10 can train others. Tap a score again to clear it.</p>
+<div id="skills"></div>
+<label for="note"><b>Scope of work and notes</b></label>
+<textarea id="note" placeholder="What work can they do on their own?&#10;What work do you usually assign them?"></textarea>
+<p><button id="save" disabled>Save review</button> <span id="state" role="status"></span></p>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const groups={"Painting":[["erik","Phat Vien Tran (Erik)","Leading Hand / Painting Lead"],["tan","Anh Tan Nguyen (Tan)","Painter"],["van","Nghia Nguyen (Van)","Painter"],["agga","Dinh Hoang Tran (Agga)","Painter"]],
+"Plastering & GIB":[["dang","Tran Nguyen Quoc Dang (Quok)","Lead Plasterer & GIB Stopper"]],
+"Subcontractors":[["tony","Tony Tran - Viet Brothers Ltd","Subcontractor Lead"],["bi","Duy Huy Bui (Bi)","Individual"],["victor1","Van Thang Tran (Victor 1)","Individual"],["victor2","Van Hoan Pham (Victor 2)","Individual"],["tam","Thi Bang Tam Luu (Tam)","On-call"]],
+"Trade Companies":[["hvm","HVM Painting Service Ltd","Trade subcontractor"],["nzinterior","NZ Interior Labours Ltd","Trade subcontractor · Main contact: John"]]};
+const skills=["Interior painting","Exterior painting","Roof painting","Plastering","GIB fixing","GIB stopping","House washing","Leading and advising others"];
+const saved={},drafts={};let db=null,cur=null,ready=false;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const avg=r=>{const v=Object.values(r&&r.scores||{});return v.length?"★ "+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)+"/10":"Not scored"};
+function list(){$("list").replaceChildren();for(const g in groups){$("list").append(el("h2",g));for(const p of groups[g]){const b=el("button","","p");b.append(el("b",p[1]),el("b",avg(saved[p[0]])));b.onclick=()=>open(p);$("list").append(b)}}}
+function draft(){return drafts[cur]||(drafts[cur]=JSON.parse(JSON.stringify(saved[cur]||{scores:{},note:""})))}
+function paint(){const d=drafts[cur]||saved[cur]||{scores:{},note:""};$("skills").replaceChildren();for(const s of skills){const row=el("div","","s");row.setAttribute("aria-label",s);for(let n=1;n<=10;n++){const b=el("button",String(n));b.setAttribute("aria-pressed",d.scores[s]===n);b.disabled=!ready;b.onclick=()=>{const x=draft();x.scores[s]===n?delete x.scores[s]:x.scores[s]=n;$("state").textContent="Not saved yet";paint()};row.append(b)}$("skills").append(el("b",s),row)}$("note").value=d.note||"";$("note").disabled=!ready;$("save").disabled=!ready}
+function open(p){cur=p[0];$("name").textContent=p[1];$("role").textContent=p[2];$("state").textContent=drafts[cur]?"Not saved yet":"";$("list").hidden=true;$("detail").hidden=false;paint();scrollTo(0,0)}
+$("back").onclick=()=>{$("detail").hidden=true;$("list").hidden=false;list()};
+$("note").oninput=()=>{draft().note=$("note").value;$("state").textContent="Not saved yet"};
+$("save").onclick=async()=>{const id=cur,d=JSON.parse(JSON.stringify(draft()));$("save").disabled=true;$("state").textContent="Saving…";try{await db.doc("reviews/"+id).set({...d,date:new Date().toISOString()});saved[id]=d;if(JSON.stringify(drafts[id])===JSON.stringify(d))delete drafts[id];if(cur===id)$("state").textContent="Saved"}catch(e){if(cur===id)$("state").textContent="Could not save. Check your access and try again."}$("save").disabled=false};
+list();
+(async()=>{try{db=await window.claude.use("db");if(!db)throw 0;const q=await db.collection("reviews").get();q.docs.forEach(d=>{const v=d.data();saved[d.id]={scores:{...v.scores},note:v.note||""}});ready=true;$("msg").textContent="Private reviews. Tap a name to score."}catch(e){$("msg").textContent="Saved reviews can’t be opened here, so scoring is off. Sign in with an account that has edit access, then reload."}list();if(cur)paint()})();
+</script>
+
+</body></html>
